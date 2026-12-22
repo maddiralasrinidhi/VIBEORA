@@ -6,7 +6,20 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Used when running locally; Vercel serves public/ directly via CDN
-app.use(express.static(path.join(__dirname, "public")));
+app.use(
+  express.static(path.join(__dirname, "public"), {
+    setHeaders(res, filePath) {
+      if (filePath.endsWith("manifest.webmanifest")) {
+        res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+        res.setHeader("Cache-Control", "public, max-age=3600");
+      } else if (filePath.endsWith("sw.js")) {
+        res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        res.setHeader("Service-Worker-Allowed", "/");
+      }
+    }
+  })
+);
 
 app.get("/api/search", async (req, res) => {
   const query = (req.query.q || "").trim();
